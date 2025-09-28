@@ -1,0 +1,43 @@
+Performance Data: 
+
+| File Size (bytes) | File Size (MB) | Transfer Time (seconds) | Throughput (MB/s) |
+|-------------------|----------------|------------------------|-------------------|
+| 1,024            | 0.001          | 0.353                 | 0.00              |
+| 10,240           | 0.010          | 0.376                 | 0.02              |
+| 102,400          | 0.098          | 0.374                 | 0.26              |
+| 1,048,576        | 1.000          | 0.501                 | 1.99              |
+| 10,485,760       | 10.000         | 1.467                 | 6.81              |
+| 52,428,800       | 50.000         | 4.611                 | 10.84             |
+| 104,857,600      | 100.000        | 8.885                 | 11.25             |
+
+Performance Graph:
+
+The performance analysis graph shows two key metrics:
+1. Transfer Time vs File Size: Shows logarithmic relationship between file size and transfer time
+2. Throughput vs File Size: Shows significant improvement in throughput for larger files
+
+Analysis and Trends:
+
+1. Transfer Time Trend
+- Transfer time increases with file size, but not linearly
+- Small files (1KB-100KB) have similar transfer times (~0.35-0.38 seconds)
+- The relationship appears logarithmic rather than linear
+
+2. Throughput Trend
+- Massive in throughput as file size increases
+- Very low throughput for small files (0-0.26 MB/s for files < 1MB)
+- Significant jump in throughput for files ≥ 1MB
+- Peak throughput of ~11.25 MB/s for 100MB files
+
+3. Reasons
+Fixed Overhead Dominates Small Files
+- Small files suffer from fixed communication overhead
+- Each file transfer requires:
+  - Initial file size request (filemsg with offset=0, length=0)
+  - Multiple chunk requests (filemsg + filename for each chunk)
+  - Server processing time for each request
+- For 1KB file: ~0.35s for 1KB = 0.00 MB/s effective throughput
+
+Small Files (< 1MB) Bottleneck: Fixed communication Overhead
+Medium Files (1-10MB) Bottleneck: Mix of overhead and transfer time
+Large Files (> 10MB) Bottleneck: Primarily data transfer time
